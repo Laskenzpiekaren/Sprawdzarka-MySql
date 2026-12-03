@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sprawdzarka SQL{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fffdf8;
+      --ink: #1f1b16;
+      --muted: #5c564c;
+      --line: #d9d0c3;
+      --accent: #1f4d3a;
+      --ok: #1f4d3a;
+      --bad: #8b2e2e;
+      --miss: #6d675c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.45 "Source Serif 4", "Iowan Old Style", Georgia, serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      background: var(--paper);
+    }
+    header a { color: var(--ink); text-decoration: none; font-weight: 650; }
+    header nav a { color: var(--muted); font-weight: 400; margin-left: 1rem; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+    h1, h2, h3 { font-weight: 650; letter-spacing: -0.02em; }
+    .muted { color: var(--muted); }
+    .error {
+      background: #f8e6e4;
+      color: var(--bad);
+      padding: .75rem 1rem;
+      margin-bottom: 1rem;
+    }
+    form label { display: block; margin: 1rem 0 .35rem; font-weight: 650; }
+    input[type=text], textarea {
+      width: 100%;
+      font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: .55rem .7rem;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+    }
+    textarea { min-height: 7rem; }
+    textarea.tall { min-height: 10rem; }
+    .row { display: flex; gap: 1rem; }
+    .row > * { flex: 1; }
+    button, .btn {
+      display: inline-block;
+      margin-top: 1rem;
+      margin-right: .5rem;
+      padding: .55rem .9rem;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #f7f3ea;
+      text-decoration: none;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.secondary, .btn.secondary {
+      background: transparent;
+      color: var(--accent);
+    }
+    table { width: 100%; border-collapse: collapse; background: var(--paper); }
+    th, td { border: 1px solid var(--line); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+    th { font-size: .85rem; color: var(--muted); font-weight: 650; }
+    .ok { color: var(--ok); font-weight: 650; }
+    .bad { color: var(--bad); font-weight: 650; }
+    .miss { color: var(--miss); }
+    details { margin-top: .35rem; }
+    details pre {
+      white-space: pre-wrap;
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #f7f3ea;
+      padding: .5rem;
+      overflow: auto;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      padding: 1rem 1.1rem;
+      margin-bottom: 1rem;
+    }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em; }
+    .query-block { margin-bottom: .75rem; padding: .75rem; border: 1px dashed var(--line); }
+    .table-wrap { overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">Sprawdzarka SQL</a>
+    <nav>
+      <a href="/zadania/nowe">Nowe zadanie</a>
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

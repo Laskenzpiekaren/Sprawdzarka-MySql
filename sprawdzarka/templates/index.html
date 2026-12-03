@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Zadania — Sprawdzarka SQL{% endblock %}
+{% block content %}
+  <h1>Zadania</h1>
+  <p class="muted">Nauczyciel dodaje osobne zadania (każde z własną oczekiwaną odpowiedzią). Uczniowie wrzucają zrzuty — OCR zbiera tekst i pokazuje, które zadania są OK, a w których co poszło nie tak.</p>
+
+  {% if mysql_error %}
+    <div class="error">
+      Brak połączenia z MySQL: {{ mysql_error }}<br>
+      Uruchom bazę: <code>docker compose up -d mysql</code>
+    </div>
+  {% endif %}
+
+  {% if assignments %}
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Tytuł</th><th>Zadania</th></tr>
+      </thead>
+      <tbody>
+        {% for item in assignments %}
+          <tr>
+            <td><a href="/zadania/{{ item.id }}">{{ item.id }}</a></td>
+            <td>{{ item.title }}</td>
+            <td>{{ item.tasks|length }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif not mysql_error %}
+    <p>Nie ma jeszcze zadań.</p>
+  {% endif %}
+
+  <a class="btn" href="/zadania/nowe">Nowe zadanie</a>
+{% endblock %}

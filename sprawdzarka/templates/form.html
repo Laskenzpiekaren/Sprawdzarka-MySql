@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Nowe zadanie{% endblock %}
+{% block content %}
+  <h1>Nowy sprawdzian</h1>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/zadania">
+    <div class="row">
+      <div>
+        <label for="assignment_id">Identyfikator</label>
+        <input id="assignment_id" name="assignment_id" type="text" required placeholder="np. sprawdzian_1">
+      </div>
+      <div>
+        <label for="title">Tytuł</label>
+        <input id="title" name="title" type="text" placeholder="Baza klientów">
+      </div>
+    </div>
+
+    <label for="description">Opis (opcjonalnie)</label>
+    <input id="description" name="description" type="text">
+
+    <label for="helper_sql">Całość pomocnicza (CREATE TABLE, INSERT …)</label>
+    <p class="muted">Opcjonalnie: cały skrypt od CREATE TABLE, żeby program mógł wykonać kwerendy na MySQL. To nie jest oceniane jako osobne zadanie.</p>
+    <textarea id="helper_sql" name="helper_sql" class="tall" style="min-height: 10rem;"></textarea>
+
+    <h2>Zadania do oceny</h2>
+    <p class="muted">Każde okienko to jedno zadanie — tylko oczekiwana odpowiedź do tego punktu. Puste okienka są pomijane. Uczeń wrzuca zrzuty w dowolnej kolejności; program i tak przypisze treść do właściwego zadania.</p>
+    <div id="tasks">
+      {% for i in range(1, 9) %}
+        <div class="query-block">
+          <label>Zadanie {{ i }} — tytuł</label>
+          <input type="text" name="task_title" placeholder="np. Zadanie {{ i }}">
+          <label>Oczekiwana odpowiedź</label>
+          <textarea name="task_sql"></textarea>
+          {% if i > 1 %}
+            <button type="button" class="secondary remove-task">Usuń</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="secondary" id="add-task">Dodaj zadanie</button>
+    <div>
+      <button type="submit">Zapisz sprawdzian</button>
+    </div>
+  </form>
+
+  <script>
+    const box = document.getElementById("tasks");
+    document.getElementById("add-task").addEventListener("click", () => {
+      const n = box.querySelectorAll(".query-block").length + 1;
+      const wrap = document.createElement("div");
+      wrap.className = "query-block";
+      wrap.innerHTML = `<label>Zadanie ${n} — tytuł</label>
+        <input type="text" name="task_title" placeholder="np. Zadanie ${n}">
+        <label>Oczekiwana odpowiedź</label>
+        <textarea name="task_sql"></textarea>
+        <button type="button" class="secondary remove-task">Usuń</button>`;
+      box.appendChild(wrap);
+    });
+    box.addEventListener("click", (event) => {
+      if (!event.target.classList.contains("remove-task")) return;
+      event.target.closest(".query-block").remove();
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}{{ assignment.title }}{% endblock %}
+{% block content %}
+  <h1>{{ assignment.title }}</h1>
+  <p class="muted">{{ assignment.id }} · {{ assignment.tasks|length }} zadań</p>
+  {% if assignment.description %}<p>{{ assignment.description }}</p>{% endif %}
+
+  <div class="card">
+    <h2>Odpowiedzi uczniów</h2>
+    <p>Wgraj folder z podfolderami uczniów. Zrzuty mogą być w dowolnej kolejności — OCR zbiera tekst i przypisuje go do poszczególnych zadań.</p>
+    <pre>odpowiedzi/
+  uczen1/
+    zrzut_a.png
+    zrzut_b.png
+  uczen2/
+    screen.png</pre>
+    <p class="muted">Lokalnie pliki lądują w <code>{{ answers_root }}</code>.</p>
+
+    <form method="post" action="/zadania/{{ assignment.id }}/upload" enctype="multipart/form-data">
+      <input type="file" name="files" webkitdirectory multiple>
+      <div>
+        <button type="submit">Wgraj foldery i sprawdź</button>
+      </div>
+    </form>
+
+    <form method="post" action="/zadania/{{ assignment.id }}/sprawdz">
+      <button type="submit" class="secondary">Sprawdź pliki już na dysku</button>
+    </form>
+
+    {% if students %}
+      <p>Znalezieni uczniowie:
+        {% for name, files in students.items() %}
+          <strong>{{ name }}</strong> ({{ files|length }} plików){% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </p>
+    {% else %}
+      <p class="muted">Brak wgranych odpowiedzi.</p>
+    {% endif %}
+  </div>
+
+  {% if reports %}
+    <h2>Wyniki wg zadań</h2>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Uczeń</th>
+          {% for task in assignment.tasks %}
+            <th title="{{ task.title }}">Z{{ loop.index }}<div class="muted">{{ task.title }}</div></th>
+          {% endfor %}
+          <th>Suma</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+          <tr>
+            <td>
+              {{ report.student }}
+              {% if report.source_files %}
+                <div class="muted">{{ report.source_files|join(", ") }}</div>
+              {% endif %}
+              {% if report.ocr_text %}
+                <details>
+                  <summary>Cały tekst z OCR</summary>
+                  <pre>{{ report.ocr_text }}</pre>
+                </details>
+              {% endif %}
+            </td>
+            {% for check in report.checks %}
+              {% if check.verdict.value != "extra" %}
+                <td>
+                  {% if check.ok %}
+                    <span class="ok">OK</span>
+                  {% elif check.verdict.value == "missing" %}
+                    <span class="miss">brak</span>
+                  {% elif check.verdict.value == "punctuation" %}
+                    <span class="bad">interpunkcja</span>
+                  {% else %}
+                    <span class="bad">błąd</span>
+                  {% endif %}
+                  {% if check.details %}
+                    <div class="muted">{{ check.details }}</div>
+                  {% endif %}
+                  {% if check.student_sql_raw %}
+                    <details>
+                      <summary>SQL ucznia</summary>
+                      <pre>{{ check.student_sql_raw }}</pre>
+                    </details>
+                  {% endif %}
+                </td>
+              {% endif %}
+            {% endfor %}
+            <td>{{ report.ok_count }}/{{ report.total }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}
+
+  <h2>Oczekiwane odpowiedzi</h2>
+  {% for task in assignment.tasks %}
+    <div class="card">
+      <strong>Z{{ loop.index }}. {{ task.title }}</strong>
+      <pre>{{ task.expected_sql }}</pre>
+    </div>
+  {% endfor %}
+
+  {% if assignment.helper_sql %}
+    <h2>Materiał pomocniczy (schemat / dane)</h2>
+    <div class="card">
+      <pre>{{ assignment.helper_sql }}</pre>
+    </div>
+  {% endif %}
+{% endblock %}

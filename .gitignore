@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+dist/
+*.egg-info/
+.graphify_python
+graphify-out/
+data/
+.env
+.mysql-data/
+.tools/
